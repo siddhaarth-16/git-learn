@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>CI Demo App</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; margin-top: 60px; background: #f4f7f6; }
+    .card { background: white; padding: 30px; max-width: 350px; margin: auto; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    input { width: 80px; padding: 8px; margin: 5px; font-size: 16px; }
+    button { padding: 10px 20px; background: #2ea44f; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+    button:hover { background: #2c974b; }
+    #result { margin-top: 15px; font-weight: bold; color: #333; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>GitHub Actions CI Demo</h2>
+    <input type="number" id="num1" value="5" /> +
+    <input type="number" id="num2" value="7" />
+    <br><br>
+    <button onclick="calculate()">Add Numbers</button>
+    <p id="result">Result: --</p>
+  </div>
+
+  <script>
+    async function calculate() {
+      const a = document.getElementById("num1").value;
+      const b = document.getElementById("num2").value;
+      const response = await fetch(`/add?a=${a}&b=${b}`);
+      const data = await response.json();
+      document.getElementById("result").innerText = "Result: " + data.result;
+    }
+  </script>
+</body>
+</html>
