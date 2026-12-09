@@ -1,0 +1,22 @@
+name: My First CI Workflow
+
+# 1. Event: Run whenever code is pushed to the main branch
+on:
+  push:
+    branches: [ "main" ]
+
+# 2. Jobs: What to execute
+jobs:
+  greet-and-check:
+    # 3. Runner: Spin up a fresh Ubuntu Linux VM
+    runs-on: ubuntu-latest
+
+    # 4. Steps: Commands to run in order
+    steps:
+      - name: Checkout repository code
+        uses: actions/checkout@v4
+
+      - name: Print greeting and check Python version
+        run: |
+          echo "Hello Sidu! GitHub Actions is running."
+          python3 --version
