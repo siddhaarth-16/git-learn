@@ -1,22 +1,40 @@
-name: My First CI Workflow
+name: Python CI Pipeline
 
-# 1. Event: Run whenever code is pushed to the main branch
+# Main branch-ku push pannalum, Pull Request open pannalum run aagum
 on:
   push:
     branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
 
-# 2. Jobs: What to execute
 jobs:
-  greet-and-check:
-    # 3. Runner: Spin up a fresh Ubuntu Linux VM
+  build-and-test:
     runs-on: ubuntu-latest
 
-    # 4. Steps: Commands to run in order
     steps:
-      - name: Checkout repository code
+      # Step 1: Repo code-a edukkuradhu
+      - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Print greeting and check Python version
+      # Step 2: Python 3.11 setup panradhu
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # Step 3: Libraries install panradhu
+      - name: Install dependencies
         run: |
-          echo "Hello Sidu! GitHub Actions is running."
-          python3 --version
+          python -m pip install --upgrade pip
+          pip install flake8 pytest
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+
+      # Step 4: Syntax & Style check (Linting)
+      - name: Lint with flake8
+        run: |
+          flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+
+      # Step 5: Unit tests run panradhu
+      - name: Run tests with pytest
+        run: |
+          pytest
