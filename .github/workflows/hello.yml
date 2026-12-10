@@ -1,7 +1,3 @@
-# 01 - Hello World
-# The smallest possible workflow. Learn the 5 building blocks:
-#   name  -> the workflow's display name in the Actions tab
-
 
 name: 01 - Hello World
 
