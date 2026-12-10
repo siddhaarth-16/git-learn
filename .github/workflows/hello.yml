@@ -1,29 +1,24 @@
-name: Full-Stack CI Pipeline
+# 01 - Hello World
+# The smallest possible workflow. Learn the 5 building blocks:
+#   name  -> the workflow's display name in the Actions tab
+#   on    -> the EVENT that triggers the workflow
+#   jobs  -> a workflow has one or more jobs (they run in parallel by default)
+#   runs-on -> which runner (virtual machine) the job runs on
+#   steps -> the ordered list of commands inside a job
 
-on:
-  push:
-    branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
+name: 01 - Hello World
+
+on: workflow_dispatch   # "Run workflow" button in the Actions tab (manual trigger)
 
 jobs:
-  test-app:
-    runs-on: ubuntu-latest
-
+  say-hello:                     # <- job id (you choose this name)
+    runs-on: ubuntu-latest       # <- GitHub-hosted Linux runner
     steps:
-      - name: 1. Checkout Repository
-        uses: actions/checkout@v4
+      - name: Print a greeting
+        run: echo "Hello, GitHub Actions! 👋"
 
-      - name: 2. Setup Python 3.11
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
-      - name: 3. Install Dependencies
+      - name: Print multiple lines
         run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
-
-      - name: 4. Run Pytest
-        run: |
-          pytest -v
+          echo "This step runs several shell commands."
+          echo "Today's runner is: $RUNNER_OS"
+          echo "The repository is: $GITHUB_REPOSITORY"
