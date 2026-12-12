@@ -1,73 +1,37 @@
-# 12 - Environment variables and their THREE scopes
-# You can define custom variables with `env:` at three levels.
-# Inner scopes OVERRIDE outer scopes (step > job > workflow).
-# Read them in shell as $NAME, or in expressions as ${{ env.NAME }}.
+# 13 - Contexts and expressions
+# Contexts are read-only objects full of information about the run.
+# Access them with the ${{ ... }} expression syntax.
+# The most useful contexts:
+#   github  -> repo, event, actor, ref, sha, run_number ...
+#   runner  -> os, arch, temp, tool_cache
+#   env     -> your custom environment variables
+#   job / steps -> status & outputs (used more later)
 
-name: 12 - Env Scopes
-
-on: workflow_dispatch
-
-env:
-  NAME: siddhu
-
-jobs:
-  job1:
-    runs-on: ubuntu-latest
-    env:
-      NAME: Munna
-    steps:
-      - name: Uses workflow + job env
-        run: |
-          echo "my name is = $NAME"
-
-  job2:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Uses workflow + job env
-        run: |
-          echo "my name is = $NAME"
-
-  job3:
-    runs-on: ubuntu-latest
-    env:
-      NAME: Munna
-    steps:
-      - name: Uses workflow + job env
-        env:
-          NAME: Cloud Teacher
-        run: |
-          echo "my name is = $NAME"   
-
-
----
-
-name: 12 - Env Scopes
+name: 13 - Contexts
 
 on: workflow_dispatch
 
-env:
-  APP_NAME: DemoApp          # workflow scope -> visible to ALL jobs & steps
-  STAGE: global-level
-
 jobs:
-  job1:
+  explore-contexts:
     runs-on: ubuntu-latest
-    env:
-      STAGE: job-level        # job scope -> overrides workflow value for this job
     steps:
-      - name: Uses workflow + job env
+      - name: Common github context values
         run: |
-          echo "APP_NAME = $APP_NAME"   # DemoApp   (from workflow scope)
-          echo "STAGE    = $STAGE"      # job-level (job overrides workflow)
+          echo "Repository : ${{ github.repository }}"
+          echo "Actor      : ${{ github.actor }}"
+          echo "Event      : ${{ github.event_name }}"
+          echo "Ref name   : ${{ github.ref_name }}"
+          echo "SHA        : ${{ github.sha }}"
+          echo "Run number : ${{ github.run_number }}"   # increments each run
+          echo "Workspace  : ${{ github.workspace }}"
 
-      - name: Step scope wins
+      - name: Runner context
+        run: |
+          echo "Runner OS   : ${{ runner.os }}"
+          echo "Runner arch : ${{ runner.arch }}"
+
+      # Dump the ENTIRE github context as JSON — great for debugging/learning
+      - name: Dump full github context
         env:
-          STAGE: step-level     # step scope -> overrides job AND workflow
-        run: |
-          echo "APP_NAME = $APP_NAME"   # DemoApp     
-          echo "STAGE    = $STAGE"      # step-level     
-
-      - name: Read env inside an expression
-        if: ${{ env.STAGE == 'DemoApp' }}
-        run: echo "Expression saw APP_NAME = ${{ env.APP_NAME }}"
-
+          GITHUB_CONTEXT: ${{ toJSON(github) }}
+        run: echo "$GITHUB_CONTEXT"
